@@ -7,6 +7,7 @@ import Dashboard from "./pages/Dashboard";
 import Request from "./pages/Request";
 import Delivery from "./pages/Delivery";
 import Pickup from "./pages/Pickup";
+import SparepartDashboard from "./pages/SparepartDashboard";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -14,6 +15,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <Routes>
         <Route path="/" element={<Navigate to="/request" />} />
         <Route path="/system-request/dashboard" element={<Dashboard />} />
+        <Route path="/sparepart/dashboard" element={<SparepartDashboard />} />
         <Route path="/request" element={<Request />} />
         <Route path="/request/pickup-part-import" element={<Pickup />} />
         <Route path="/request/delivery-part" element={<Delivery />} />

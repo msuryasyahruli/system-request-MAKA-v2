@@ -1,0 +1,144 @@
+{
+  "kpis": [
+    {
+      "id": "total_pemesanan",
+      "label": "Total Pemesanan",
+      "labelEn": "Total Orders",
+      "value": 128,
+      "pill": "↑ +12%",
+      "meta": "vs minggu lalu",
+      "metaEn": "vs last week",
+      "tone": "blue"
+    },
+    {
+      "id": "barang_diterima",
+      "label": "Barang Diterima",
+      "labelEn": "Items Received",
+      "value": 94,
+      "pill": "73%",
+      "meta": "selesai bulan ini",
+      "metaEn": "completed this month",
+      "tone": "green"
+    },
+    {
+      "id": "dalam_pengiriman",
+      "label": "Dalam Pengiriman",
+      "labelEn": "In Transit",
+      "value": 23,
+      "pill": "Aktif",
+      "pillEn": "Active",
+      "meta": "Estimasi 1–3 hari",
+      "metaEn": "Est. 1–3 days",
+      "tone": "sky"
+    },
+    {
+      "id": "stok_menipis",
+      "label": "Stok Menipis",
+      "labelEn": "Low Stock",
+      "value": 7,
+      "pill": "Perlu restock",
+      "pillEn": "Needs restock",
+      "meta": "Lihat item →",
+      "metaEn": "View items →",
+      "tone": "rose"
+    }
+  ],
+  "tabCounts": {
+    "Semua": 612,
+    "Diterima": 348,
+    "Dikirim": 142,
+    "Dipesan": 122
+  },
+  "orders": [
+    {
+      "id": 1,
+      "kode": "PO-1001",
+      "tanggal": "12 Des 2026",
+      "supplier": "PT Astra Otoparts",
+      "sparepart": "Filter Oli",
+      "qty": 120,
+      "unit": "pcs",
+      "status": "Diterima"
+    },
+    {
+      "id": 2,
+      "kode": "PO-1002",
+      "tanggal": "13 Des 2026",
+      "supplier": "Denso Indonesia",
+      "sparepart": "Busi Iridium",
+      "qty": 300,
+      "unit": "pcs",
+      "status": "Dikirim"
+    },
+    {
+      "id": 3,
+      "kode": "PO-1003",
+      "tanggal": "14 Des 2026",
+      "supplier": "Gajah Tunggal",
+      "sparepart": "Ban Tubeless",
+      "qty": 80,
+      "unit": "pcs",
+      "status": "Dipesan"
+    },
+    {
+      "id": 4,
+      "kode": "PO-1004",
+      "tanggal": "15 Des 2026",
+      "supplier": "Aisin Asia",
+      "sparepart": "Kampas Rem",
+      "qty": 200,
+      "unit": "pcs",
+      "status": "Diterima"
+    },
+    {
+      "id": 5,
+      "kode": "PO-1005",
+      "tanggal": "16 Des 2026",
+      "supplier": "Yuasa Battery",
+      "sparepart": "Aki 12V",
+      "qty": 45,
+      "unit": "pcs",
+      "status": "Dikirim"
+    },
+    {
+      "id": 6,
+      "kode": "PO-1006",
+      "tanggal": "17 Des 2026",
+      "supplier": "Showa Indonesia",
+      "sparepart": "Shockbreaker",
+      "qty": 60,
+      "unit": "pcs",
+      "status": "Dipesan"
+    },
+    {
+      "id": 7,
+      "kode": "PO-1007",
+      "tanggal": "18 Des 2026",
+      "supplier": "NGK Busi",
+      "sparepart": "Busi Standar",
+      "qty": 500,
+      "unit": "pcs",
+      "status": "Diterima"
+    },
+    {
+      "id": 8,
+      "kode": "PO-1008",
+      "tanggal": "19 Des 2026",
+      "supplier": "Federal Parts",
+      "sparepart": "Rantai Motor",
+      "qty": 150,
+      "unit": "pcs",
+      "status": "Dikirim"
+    },
+    {
+      "id": 9,
+      "kode": "PO-1009",
+      "tanggal": "20 Des 2026",
+      "supplier": "Aspira Premier",
+      "sparepart": "Kabel Kopling",
+      "qty": 90,
+      "unit": "pcs",
+      "status": "Dipesan"
+    }
+  ]
+}
