@@ -1,5 +1,5 @@
 import { Navbar, Container } from "react-bootstrap";
-import logo from "../assets/maka-logo.png"
+import logo from "../../assets/maka-logo.png"
 
 function NavigationBar() {
   return (

@@ -1,10 +1,10 @@
-import axios from "axios";
+import api from "../../services/api";
 import PropTypes from "prop-types";
 import { useEffect } from "react";
 import { Button, Form, Spinner } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { useForm } from "react-hook-form";
-import ToastAlert, { toast } from "../Toast";
+import { toast } from "../Toast";
 
 function ModalUpdate({ onShow, setShow, id, dataDetail, loading, onRefresh }) {
   const {
@@ -32,9 +32,9 @@ function ModalUpdate({ onShow, setShow, id, dataDetail, loading, onRefresh }) {
       shipment_status: data.shipment_status,
     };
 
-    axios
+    api
       .put(
-        `https://maka-system-api-v1.vercel.app/pickup-request/${id}`,
+        `/pickup-request/${id}`,
         payload
         // {
         //   headers: {
@@ -99,7 +99,6 @@ function ModalUpdate({ onShow, setShow, id, dataDetail, loading, onRefresh }) {
         </Modal.Footer>
       </Modal>
 
-      <ToastAlert />
     </>
   );
 }

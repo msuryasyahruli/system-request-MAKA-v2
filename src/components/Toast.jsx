@@ -16,6 +16,9 @@ function ToastAlert() {
       setShow(true);
       setTitle(title);
     };
+    return () => {
+      ToastManager.triggerToast = null;
+    };
   }, []);
 
   return (

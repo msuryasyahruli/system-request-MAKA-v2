@@ -1,10 +1,10 @@
-import { Container, Form, Row, Col, Button, Card } from "react-bootstrap";
+import { Container, Form, Row, Col, Card } from "react-bootstrap";
 import { useForm } from "react-hook-form";
-import axios from "axios";
-import NavBar from "../components/NavigationBar";
+import api from "../services/api";
+import NavBar from "../components/layout/NavigationBar";
 import { useState } from "react";
 import ToastAlert, { toast } from "../components/Toast";
-import Footer from "../components/Footer";
+import Footer from "../components/layout/Footer";
 
 function Delivery() {
   const {
@@ -41,8 +41,8 @@ function Delivery() {
       return;
     }
 
-    axios
-      .post(`https://maka-system-api-v1.vercel.app/pickup-request`, formData, {
+    api
+      .post("/pickup-request", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },

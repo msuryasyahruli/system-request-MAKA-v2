@@ -1,7 +1,7 @@
 import { Container, Row, Col, Button, Card } from "react-bootstrap";
 import logo from "../assets/maka-logo.png";
 import { Link } from "react-router-dom";
-import Footer from "../components/Footer";
+import Footer from "../components/layout/Footer";
 
 function Request() {
   return (

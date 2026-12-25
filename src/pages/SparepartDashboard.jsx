@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Modal } from "react-bootstrap";
-import dashboardData from "../data/sparepartDashboard.json";
-import "../styles/sparepart-dashboard.css";
+import dashboardData from "../assets/data/sparepartDashboard.json";
 
 const TABS = ["Semua", "Diterima", "Dikirim", "Dipesan"];
 

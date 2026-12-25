@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../services/api";
 import {
   Container,
   Row,
@@ -15,15 +15,14 @@ import {
   DropdownButton,
   Spinner,
 } from "react-bootstrap";
-import NavBar from "../components/NavigationBar";
-import ModalDetail from "../components/Modals/ModalDetail";
-import ModalUpdate from "../components/Modals/ModalUpdate";
+import NavBar from "../components/layout/NavigationBar";
+import ModalDetail from "../components/modals/ModalDetail";
+import ModalUpdate from "../components/modals/ModalUpdate";
 import ToastAlert, { toast } from "../components/Toast";
-import Footer from "../components/Footer";
+import Footer from "../components/layout/Footer";
 import * as FileSaver from "file-saver";
 import * as XLSX from "xlsx";
 
-const API_URL = "https://maka-system-api-v1.vercel.app";
 
 function Dashboard() {
   const [dataList, setDataList] = useState([]);
@@ -50,8 +49,8 @@ function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get(
-          `${API_URL}/pickup-request`,
+        const res = await api.get(
+          "/pickup-request",
           {
             headers: {
               "Content-Type": "application/json",
@@ -90,8 +89,8 @@ function Dashboard() {
 
   const handleConfirmDelete = async (id) => {
     try {
-      const response = await axios.delete(
-        `${API_URL}/pickup-request/${id}`
+      const response = await api.delete(
+        `/pickup-request/${id}`
       );
       toast({ message: response.data.message, title: "Success" });
       setClickDelete(false);
@@ -105,8 +104,8 @@ function Dashboard() {
     setLoadingDetail(true);
     const fetchData = async () => {
       try {
-        const res = await axios.get(
-          `${API_URL}/pickup-request/${selectedId}`
+        const res = await api.get(
+          `/pickup-request/${selectedId}`
         );
         if (res.data.status === "success") {
           setListDetail(res.data.data[0]);

@@ -12,11 +12,13 @@ Internal web portal for submitting and tracking part pickup and delivery request
 
 ## 2. Architecture
 
+Source follows a Vite + React structure: screens in `src/pages`, reusable UI in `src/components`, static source assets and fixture data in `src/assets`, and HTTP integration in `src/services/api.js`. `src/App.jsx` owns routing and imports `src/App.css`; `src/main.jsx` mounts the app and imports global `src/index.css`. Optional hooks, context, utils, and public folders are added when needed. The sparepart dashboard uses `/sparepart/dashboard`. Line numbers below are historical references.
+
 Client-side React 18 SPA bundled with Vite 6, routed with `react-router-dom` v7 (`BrowserRouter`), deployed with Vercel SPA fallback (`vercel.json`: `/(.*)` → `/`).
 
 ```mermaid
 flowchart LR
-  User["User / Operator"] --> Router["BrowserRouter (src/main.jsx)"]
+  User["User / Operator"] --> Router["BrowserRouter + App"]
   Router --> Root["/ (Navigate -> /request)"]
   Router --> Request["Request (/request)"]
   Router --> Pickup["Pickup (/request/pickup-part-import)"]
@@ -27,7 +29,7 @@ flowchart LR
   Dashboard --> Chrome
   Request --> FooterOnly["Footer"]
   Dashboard --> ModalDetail["ModalDetail"]
-  Dashboard --> ModalUpdate["ModalUpdate (+ ToastAlert)"]
+  Dashboard --> ModalUpdate["ModalUpdate"]
   Dashboard --> ModalDelete["Inline Delete Modal"]
   Pickup --> API["API (see AGENTS.md)"]
   Delivery --> API
@@ -43,8 +45,8 @@ flowchart LR
 | `src/pages/Pickup.jsx` | `useForm()` + `useState(onSuccess)` | `POST /pickup-request` on submit |
 | `src/pages/Delivery.jsx` | `useForm()` + `useState(onSuccess)` | `POST /pickup-request` on submit (button disabled/commented) |
 | `src/pages/Dashboard.jsx` | `useState` (list, pagination, modals, `selectedId`, `option`, `refetchKey`, loaders) | `useEffect` fetch list + fetch detail; `DELETE` handler; client-side `.xlsx` export |
-| `src/components/Modals/ModalDetail.jsx` | Presentational (props) | None |
-| `src/components/Modals/ModalUpdate.jsx` | `useForm()` | `useEffect` syncs `dataDetail` via `setValue`; `PUT` on submit |
+| `src/components/modals/ModalDetail.jsx` | Presentational (props) | None |
+| `src/components/modals/ModalUpdate.jsx` | `useForm()` | `useEffect` syncs `dataDetail` via `setValue`; `PUT` on submit |
 | `src/components/Toast.jsx` | `useState` (`show`, `title`, `message`) | `useEffect` registers module singleton `ToastManager.triggerToast` |
 
 ### Data Model (`pickup-request`)
@@ -72,7 +74,7 @@ See `AGENTS.md` for `shipment_status` and `shipping_options` enums and HTTP cont
 
 ## 3. Visual & UI Design System
 
-Uses **Bootstrap 5.3.3** (`bootstrap/dist/css/bootstrap.css`) and **react-bootstrap 2.10.7**. `src/main.jsx:4` also imports `bootstrap/dist/js/bootstrap.js`. No custom CSS files exist; custom values are inline JSX `style` props.
+Uses **Bootstrap 5.3.3** (`bootstrap/dist/css/bootstrap.css`) and **react-bootstrap 2.10.7**. Bootstrap CSS is imported by `src/index.css`. Request UI uses inline JSX `style` props. Application styles live in `src/App.css`.
 
 ### Color & Contrast Tokens
 
@@ -153,5 +155,5 @@ Uses Bootstrap 5 default system font stack (no external webfonts loaded).
 
 ### Low
 - **Inline tokens**: Brand colors and spacing live inline instead of CSS custom properties.
-- **Asset/copy polish**: Missing favicon; inconsistent logo `alt` (`"logo"` vs `"Maka Logo"`); confirmation typo `"Request has submited"`; no back/submit-another action after submission; redundant `bootstrap/dist/js/bootstrap.js` import.
+- **Asset/copy polish**: Missing favicon; inconsistent logo `alt` (`"logo"` vs `"Maka Logo"`); confirmation typo `"Request has submited"`; no back/submit-another action after submission.
 - **Duplicate/disabled forms**: `Pickup`/`Delivery` drift and commented `Delivery` submit button (see `AGENTS.md`).

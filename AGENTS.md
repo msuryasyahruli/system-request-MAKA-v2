@@ -3,14 +3,14 @@
 ## Context Pointers
 
 - Read `DESIGN.md` before changing routes, layout, visual tokens, copy, forms, table UX, modals, or `pickup-request` fields.
-- Read `package.json`, `eslint.config.js`, and `src/main.jsx` directly for scripts, lint rules, and route definitions (do not duplicate them here).
+- Read `package.json`, `eslint.config.js`, `src/main.jsx`, and `src/App.jsx` directly for scripts, lint rules, and route definitions (do not duplicate them here).
 - No test runner or formatter is configured in `package.json`.
 
 ## Conventions
 
 - **Forms**: Use `react-hook-form` (`register`, `handleSubmit`, `formState.errors`, `setValue`, `reset`) with `react-bootstrap` `Form`, `isInvalid`, and `Form.Control.Feedback`.
-- **HTTP**: Route API calls through one shared constant or `import.meta.env.VITE_API_URL`. Currently `src/pages/Dashboard.jsx:26` defines `API_URL`, while `src/pages/Pickup.jsx:45`, `src/pages/Delivery.jsx:45`, and `src/components/Modals/ModalUpdate.jsx:37` inline `https://maka-system-api-v1.vercel.app`.
-- **Notifications**: Call `toast({ title, message })` from `src/components/Toast.jsx`. Mount a single `<ToastAlert />` per page tree and clear `ToastManager.triggerToast` on unmount (`Toast.jsx:13-19` currently leaves stale setters behind).
+- **HTTP**: Route API calls through one shared constant or `import.meta.env.VITE_API_URL`. All callers use the shared Axios client from `src/services/api.js`; this module exports `API_URL` and configures `baseURL`.
+- **Notifications**: Call `toast({ title, message })` from `src/components/Toast.jsx`. Mount a single `<ToastAlert />` per page tree and clear `ToastManager.triggerToast` on unmount.
 - **Prop defaults**: Use JS default parameters on function components (e.g. `function ModalDetail({ data = {} })`). React 18.3 deprecates `.defaultProps` on function components (removed in React 19) and ignores `.defaultValues`.
 - **Secrets**: Keep secrets out of git and client bundles; use `import.meta.env.VITE_*` only for public config. `.gitignore` omits `.env`, and `.env` defines `REACT_APP_API_KEY` (unexposed by Vite).
 - **Verification / exports**: `Dashboard.jsx` exports spreadsheets via `xlsx` and `file-saver`; SPA fallback lives in `vercel.json`.
@@ -53,12 +53,10 @@ Enums in UI:
 ### Modals & Toast
 - `ModalDetail.jsx:97` and `ModalUpdate.jsx:109` assign `.defaultValues` instead of JS default parameters.
 - `ModalDetail.jsx:78,84` renders `"Invalid Date"` when `pickup_date`/`request_date` is missing or invalid.
-- `ModalUpdate.jsx:74` misnames `controlId="poNumber"` on the status select; `Confirm Update` remains visible/clickable during `loading` (`lines 95-99`); `ModalUpdate.jsx:102` mounts a second `<ToastAlert />` that overwrites `Dashboard.jsx:351`'s singleton handler.
-- `Toast.jsx:13-19` never clears `ToastManager.triggerToast` on unmount.
+- `ModalUpdate.jsx:74` misnames `controlId="poNumber"` on the status select; `Confirm Update` remains visible/clickable during `loading` (`lines 95-99`).
 
 ### Routing & Bundle (`src/main.jsx`)
-- `src/main.jsx:4` imports `bootstrap/dist/js/bootstrap.js` alongside `react-bootstrap`.
-- `Routes` (`src/main.jsx:14-20`) has no `*` fallback route.
+- `Routes` (`src/App.jsx`) has no `*` fallback route.
 
 ## Verification
 
