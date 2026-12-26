@@ -1,0 +1,11 @@
+# Request architecture
+
+`src/services/api.ts` owns the Axios instance. `VITE_API_URL` selects the public API origin (default: `https://maka-system-api-v1.vercel.app`); `VITE_API_TIMEOUT_MS` sets the timeout (default: 15 seconds). Only relative endpoint paths are accepted by this client. Axios serializes JSON requests; the pickup service builds `FormData` for uploads and lets the browser set its multipart boundary. The response interceptor normalizes HTTP, network, timeout, and cancellation errors without logging payloads.
+
+`src/services/pickupRequests.ts` holds the existing `/pickup-request` operations and response status checks. The hooks in `src/hooks/usePickupRequests.ts` use stable list and detail keys, forward query abort signals, and invalidate shipment queries after successful mutations. The shared query client retries transient reads twice with exponential backoff or `Retry-After`; it does not retry mutations. Search is debounced for 300 ms and resets pagination when the search changes. Detail queries run only while the detail or update modal is open with a selected ID.
+
+The current app and documented backend contract have no login, token, refresh endpoint, protected route, or logout flow. The client therefore sends no credentials and has no refresh interceptor. Adding authentication requires a backend contract for cookie or token transport, refresh, logout, and CSRF before client behavior can be specified. At that point, protected queries should be removed from the cache on logout or account switch.
+
+Run `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`, and `npm run smoke`. The smoke test uses local Chrome and mocked API responses, so it validates screen behavior without creating or deleting backend records. Set `CHROME_PATH` if Chrome is installed elsewhere. It does not prove live API availability.
+
+The existing `xlsx` dependency is still used for the spreadsheet export. `npm audit --omit=dev` reports high severity advisories for it with no published fix, plus a moderate `@babel/runtime` advisory. Export writes a workbook from API data; the app does not import or parse user spreadsheets. Replacing `xlsx` needs a separate export compatibility check.

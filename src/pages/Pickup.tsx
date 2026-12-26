@@ -1,7 +1,7 @@
-import type { ApiMessage, RequestFormValues } from "../types/shipment";
+import type { RequestFormValues } from "../types/shipment";
 import { Container, Form, Row, Col, Button, Card } from "react-bootstrap";
 import { useForm } from "react-hook-form";
-import api from "../services/api";
+import { useCreatePickupRequest } from "../hooks/usePickupRequests";
 import NavBar from "../components/layout/NavigationBar";
 import { useState } from "react";
 import ToastAlert, { toast } from "../components/Toast";
@@ -16,51 +16,21 @@ function Pickup() {
   } = useForm<RequestFormValues>();
 
   const [onSuccess, setOnSuccess] = useState(false);
+  const createRequest = useCreatePickupRequest();
 
-  const onSubmit = (data: RequestFormValues) => {
-    const formData = new FormData();
-    formData.append("po_number", data.po_number);
-    formData.append("part_name", data.part_name);
-    formData.append("quantity", data.quantity);
-    formData.append(
-      "dimensi_part",
-      `${data.length}x${data.width}x${data.height}`
-    );
-    formData.append("weight", data.weight);
-    formData.append("total_cbm", data.total_cbm);
-    formData.append("pickup_address", data.pickup_address);
-    formData.append("destination_address", data.destination_address);
-    formData.append("pickup_date", data.pickup_date);
-    formData.append("supplier_name", data.supplier_name);
-    formData.append("requester_name", data.requester_name);
-    formData.append("shipping_options", data.shipping_options);
-
-    if (data.import_documents[0]) {
-      formData.append("import_documents", data.import_documents[0]);
-    } else {
-      alert("Please upload import documents.");
-      return;
-    }
-
-    api
-      .post<ApiMessage>("/pickup-request", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      })
-      .then((response) => {
-        if (response.data.status === "success") {
-          setOnSuccess(true);
-          toast({ message: "Request sent", title: "Success" });
-          reset();
-        } else {
-          toast({ message: response.data.message, title: "Warning" });
-        }
-      })
-      .catch((error) => {
-        console.error("Error submitting request:", error);
-        toast({ message: error.message, title: "Error" });
+  const onSubmit = async (data: RequestFormValues) => {
+    if (createRequest.isPending) return;
+    try {
+      await createRequest.mutateAsync(data);
+      setOnSuccess(true);
+      toast({ message: "Request sent", title: "Success" });
+      reset();
+    } catch (error) {
+      toast({
+        message: error instanceof Error ? error.message : "Request failed",
+        title: "Error",
       });
+    }
   };
 
   return (
@@ -299,7 +269,12 @@ function Pickup() {
                   </Form.Control.Feedback>
                 </Form.Group>
 
-                <Button variant="success" type="submit" className="w-100">
+                <Button
+                  variant="success"
+                  type="submit"
+                  className="w-100"
+                  disabled={createRequest.isPending}
+                >
                   Submit Request
                 </Button>
               </Form>

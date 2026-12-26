@@ -1,5 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
-import type { ApiMessage, PickupRequest, ShipmentStatus } from "../../types/shipment";
+import type { PickupRequest, ShipmentStatus } from "../../types/shipment";
 
 type StatusForm = { shipment_status: ShipmentStatus | "" };
 interface ModalUpdateProps {
@@ -8,16 +7,26 @@ interface ModalUpdateProps {
   id: string | null;
   dataDetail?: Partial<PickupRequest>;
   loading: boolean;
-  onRefresh: Dispatch<SetStateAction<number>>;
+  error?: Error | null;
+  onRetry?: () => void;
 }
-import api from "../../services/api";
+import { useUpdatePickupRequest } from "../../hooks/usePickupRequests";
 import { useEffect } from "react";
 import { Button, Form, Spinner } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { useForm } from "react-hook-form";
 import { toast } from "../Toast";
 
-function ModalUpdate({ onShow, setShow, id, dataDetail = {}, loading, onRefresh }: ModalUpdateProps) {
+function ModalUpdate({
+  onShow,
+  setShow,
+  id,
+  dataDetail = {},
+  loading,
+  error,
+  onRetry,
+}: ModalUpdateProps) {
+  const updateRequest = useUpdatePickupRequest();
   const {
     register,
     handleSubmit,
@@ -33,38 +42,22 @@ function ModalUpdate({ onShow, setShow, id, dataDetail = {}, loading, onRefresh 
     }
   }, [dataDetail, setValue]);
 
-  const onSubmit = (data: StatusForm) => {
-    // const formData = new FormData();
-    // payload.append("shipment_status", data.shipment_status);
-
-    const payload = {
-      shipment_status: data.shipment_status,
-    };
-
-    api
-      .put<ApiMessage>(
-        `/pickup-request/${id}`,
-        payload
-        // {
-        //   headers: {
-        //     "Content-Type": "multipart/form-data",
-        //   },
-        // }
-      )
-      .then((response) => {
-        if (response.data.status === "success") {
-          setShow(false);
-          toast({ message: "Status updated", title: "Success" });
-          onRefresh((prev) => prev + 1);
-        }
-      })
-      .catch((error) => {
-        console.error("Error updating request:", error);
-        toast({
-          message: "Failed to update request. Please try again.",
-          title: "Error",
-        });
+  const onSubmit = async (data: StatusForm) => {
+    if (!id || !data.shipment_status || updateRequest.isPending) return;
+    try {
+      await updateRequest.mutateAsync({
+        id,
+        shipment_status: data.shipment_status,
       });
+      setShow(false);
+      toast({ message: "Status updated", title: "Success" });
+    } catch (error) {
+      toast({
+        message:
+          error instanceof Error ? error.message : "Failed to update request.",
+        title: "Error",
+      });
+    }
   };
 
   return (
@@ -78,9 +71,16 @@ function ModalUpdate({ onShow, setShow, id, dataDetail = {}, loading, onRefresh 
             <div className="text-center">
               <Spinner animation="border" />
             </div>
+          ) : error ? (
+            <div role="alert">
+              {error.message}{" "}
+              <Button size="sm" variant="outline-danger" onClick={onRetry}>
+                Retry
+              </Button>
+            </div>
           ) : (
             <Form>
-              <Form.Group controlId="poNumber" className="mb-3">
+              <Form.Group controlId="shipmentStatus" className="mb-3">
                 <Form.Label>Shipment Status:</Form.Label>
                 <Form.Select
                   {...register("shipment_status", {
@@ -102,12 +102,15 @@ function ModalUpdate({ onShow, setShow, id, dataDetail = {}, loading, onRefresh 
           )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="success" onClick={handleSubmit(onSubmit)}>
+          <Button
+            variant="success"
+            onClick={handleSubmit(onSubmit)}
+            disabled={loading || !!error || updateRequest.isPending || !id}
+          >
             Confirm Update
           </Button>
         </Modal.Footer>
       </Modal>
-
     </>
   );
 }
