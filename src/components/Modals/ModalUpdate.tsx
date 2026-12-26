@@ -1,30 +1,39 @@
+import type { Dispatch, SetStateAction } from "react";
+import type { ApiMessage, PickupRequest, ShipmentStatus } from "../../types/shipment";
+
+type StatusForm = { shipment_status: ShipmentStatus | "" };
+interface ModalUpdateProps {
+  onShow: boolean;
+  setShow: (show: boolean) => void;
+  id: string | null;
+  dataDetail?: Partial<PickupRequest>;
+  loading: boolean;
+  onRefresh: Dispatch<SetStateAction<number>>;
+}
 import api from "../../services/api";
-import PropTypes from "prop-types";
 import { useEffect } from "react";
 import { Button, Form, Spinner } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { useForm } from "react-hook-form";
 import { toast } from "../Toast";
 
-function ModalUpdate({ onShow, setShow, id, dataDetail, loading, onRefresh }) {
+function ModalUpdate({ onShow, setShow, id, dataDetail = {}, loading, onRefresh }: ModalUpdateProps) {
   const {
     register,
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm({
-    defaultValues: dataDetail,
+  } = useForm<StatusForm>({
+    defaultValues: { shipment_status: dataDetail.shipment_status ?? "" },
   });
 
   useEffect(() => {
     if (dataDetail) {
-      for (const key in dataDetail) {
-        setValue(key, dataDetail[key]);
-      }
+      setValue("shipment_status", dataDetail.shipment_status ?? "");
     }
   }, [dataDetail, setValue]);
 
-  const onSubmit = (data) => {
+  const onSubmit = (data: StatusForm) => {
     // const formData = new FormData();
     // payload.append("shipment_status", data.shipment_status);
 
@@ -33,7 +42,7 @@ function ModalUpdate({ onShow, setShow, id, dataDetail, loading, onRefresh }) {
     };
 
     api
-      .put(
+      .put<ApiMessage>(
         `/pickup-request/${id}`,
         payload
         // {
@@ -104,21 +113,3 @@ function ModalUpdate({ onShow, setShow, id, dataDetail, loading, onRefresh }) {
 }
 
 export default ModalUpdate;
-
-ModalUpdate.defaultValues = {
-  id: "",
-  dataDetail: {
-    shipment_status: "",
-  },
-};
-
-ModalUpdate.propTypes = {
-  onShow: PropTypes.bool.isRequired,
-  setShow: PropTypes.func.isRequired,
-  id: PropTypes.string,
-  dataDetail: PropTypes.shape({
-    shipment_status: PropTypes.string,
-  }),
-  loading: PropTypes.bool.isRequired,
-  onRefresh: PropTypes.func.isRequired,
-};

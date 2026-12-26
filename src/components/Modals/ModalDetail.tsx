@@ -1,8 +1,15 @@
-import PropTypes from "prop-types";
+import type { PickupRequest } from "../../types/shipment";
+
+interface ModalDetailProps {
+  onShow: boolean;
+  setShow: (show: boolean) => void;
+  data?: Partial<PickupRequest>;
+  loading: boolean;
+}
 import { Spinner } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 
-function ModalDetail({ onShow, setShow, data, loading }) {
+function ModalDetail({ onShow, setShow, data = {}, loading }: ModalDetailProps) {
   return (
     <>
       <Modal size="lg" show={onShow} onHide={() => setShow(false)} fullscreen={'md-down'}>
@@ -75,13 +82,13 @@ function ModalDetail({ onShow, setShow, data, loading }) {
               <div className="row mb-2">
                 <div className="col-4 fw-semibold">Pickup Date</div>
                 <div className="col-8">
-                  : {new Date(data.pickup_date).toLocaleDateString()}
+                  : {new Date(data.pickup_date ?? "").toLocaleDateString()}
                 </div>
               </div>
               <div className="row mb-2">
                 <div className="col-4 fw-semibold">Request Date</div>
                 <div className="col-8">
-                  : {new Date(data.request_date).toLocaleDateString()}
+                  : {new Date(data.request_date ?? "").toLocaleDateString()}
                 </div>
               </div>
             </div>
@@ -93,46 +100,3 @@ function ModalDetail({ onShow, setShow, data, loading }) {
 }
 
 export default ModalDetail;
-
-ModalDetail.defaultValues = {
-  data: {
-    po_number: "",
-    part_name: "",
-    quantity: 0,
-    dimensi_part: "",
-    weight: 0,
-    total_cbm: 0,
-    pickup_address: "",
-    destination_address: "",
-    pickup_date: "",
-    supplier_name: "",
-    requester_name: "",
-    import_documents: "",
-    shipping_options: "",
-    shipment_status: "",
-    request_date: "",
-  },
-};
-
-ModalDetail.propTypes = {
-  onShow: PropTypes.bool.isRequired,
-  setShow: PropTypes.func.isRequired,
-  data: PropTypes.shape({
-    po_number: PropTypes.string,
-    part_name: PropTypes.string,
-    quantity: PropTypes.number,
-    dimensi_part: PropTypes.string,
-    weight: PropTypes.number,
-    total_cbm: PropTypes.number,
-    pickup_address: PropTypes.string,
-    destination_address: PropTypes.string,
-    pickup_date: PropTypes.string,
-    supplier_name: PropTypes.string,
-    requester_name: PropTypes.string,
-    import_documents: PropTypes.string,
-    shipping_options: PropTypes.string,
-    shipment_status: PropTypes.string,
-    request_date: PropTypes.string,
-  }),
-  loading: PropTypes.bool.isRequired,
-};

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import Toast from "react-bootstrap/Toast";
 
-const ToastManager = {
+interface ToastOptions { title: string; message: string }
+
+const ToastManager: { triggerToast: ((options: ToastOptions) => void) | null } = {
   triggerToast: null,
 };
 
@@ -38,7 +40,7 @@ function ToastAlert() {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const toast = (options) => {
+export const toast = (options: ToastOptions) => {
   if (ToastManager.triggerToast) {
     ToastManager.triggerToast(options);
   } else {

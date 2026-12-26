@@ -1,3 +1,5 @@
+import type { ComponentProps, ReactNode } from "react";
+import type { ApiMessage, Pagination as RequestPagination, PickupRequest, RequestListResponse, RequestDetailResponse } from "../types/shipment";
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import {
@@ -25,22 +27,22 @@ import * as XLSX from "xlsx";
 
 
 function Dashboard() {
-  const [dataList, setDataList] = useState([]);
-  const [pagination, setPagination] = useState({});
+  const [dataList, setDataList] = useState<PickupRequest[]>([]);
+  const [pagination, setPagination] = useState<RequestPagination>({ currentPage: 1, limit: 0, totalPage: 0, totalData: 0 });
   const [loading, setLoading] = useState(true);
-  const [listDetail, setListDetail] = useState({});
+  const [listDetail, setListDetail] = useState<Partial<PickupRequest>>({});
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [onClickDetail, setClickDetail] = useState(false);
   const [onClickUpdate, setClickUpdate] = useState(false);
   const [onClickDelete, setClickDelete] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [refetchKey, setRefetchKey] = useState(0);
   const [option, setOption] = useState({
     page: 1,
     search: "",
   });
 
-  const handlePageChange = (page) => {
+  const handlePageChange = (page: number) => {
     if (page >= 1 && page <= pagination.totalPage) {
       setOption((prev) => ({ ...prev, page: page }));
     }
@@ -49,7 +51,7 @@ function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await api.get(
+        const res = await api.get<RequestListResponse>(
           "/pickup-request",
           {
             headers: {
@@ -72,24 +74,24 @@ function Dashboard() {
     fetchData();
   }, [option, refetchKey]);
 
-  const handleDetail = async (id) => {
+  const handleDetail = async (id: string) => {
     setSelectedId(id);
     setClickDetail(true);
   };
 
-  const handleUpdate = async (id) => {
+  const handleUpdate = async (id: string) => {
     setSelectedId(id);
     setClickUpdate(true);
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     setSelectedId(id);
     setClickDelete(true);
   };
 
-  const handleConfirmDelete = async (id) => {
+  const handleConfirmDelete = async (id: string | null) => {
     try {
-      const response = await api.delete(
+      const response = await api.delete<ApiMessage>(
         `/pickup-request/${id}`
       );
       toast({ message: response.data.message, title: "Success" });
@@ -104,7 +106,7 @@ function Dashboard() {
     setLoadingDetail(true);
     const fetchData = async () => {
       try {
-        const res = await api.get(
+        const res = await api.get<RequestDetailResponse>(
           `/pickup-request/${selectedId}`
         );
         if (res.data.status === "success") {
@@ -132,7 +134,7 @@ function Dashboard() {
     FileSaver.saveAs(data, "request-report" + fileExtension);
   };
 
-  const renderTooltip = (props, text) => (
+  const renderTooltip = (props: ComponentProps<typeof Tooltip>, text: ReactNode) => (
     <Tooltip id="tooltip" {...props}>
       {text}
     </Tooltip>
@@ -264,7 +266,7 @@ function Dashboard() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="16" className="text-center">
+                  <td colSpan={16} className="text-center">
                     No data found.
                   </td>
                 </tr>

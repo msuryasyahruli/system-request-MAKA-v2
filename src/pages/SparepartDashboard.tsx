@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
-import PropTypes from "prop-types";
+import type { ReactNode } from "react";
 import { Modal } from "react-bootstrap";
 import dashboardData from "../assets/data/sparepartDashboard.json";
 
-const TABS = ["Semua", "Diterima", "Dikirim", "Dipesan"];
+const TABS = ["Semua", "Diterima", "Dikirim", "Dipesan"] as const;
+type Tab = (typeof TABS)[number];
+type Order = (typeof dashboardData.orders)[number];
 
-const ICON_PATHS = {
+const ICON_PATHS: Record<string, ReactNode> = {
   brand: (
     <>
       <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
@@ -109,14 +111,14 @@ const ICON_PATHS = {
   moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
 };
 
-const KPI_ICON_MAP = {
+const KPI_ICON_MAP: Record<string, string> = {
   total_pemesanan: "box",
   barang_diterima: "check",
   dalam_pengiriman: "truck",
   stok_menipis: "alert",
 };
 
-function Icon({ name, size = 18 }) {
+function Icon({ name, size = 18 }: { name: string; size?: number }) {
   return (
     <svg
       width={size}
@@ -134,18 +136,15 @@ function Icon({ name, size = 18 }) {
   );
 }
 
-Icon.propTypes = {
-  name: PropTypes.string.isRequired,
-  size: PropTypes.number,
-};
+
 
 export default function SparepartDashboard() {
   const [darkMode, setDarkMode] = useState(false);
   const [lang, setLang] = useState("ID");
   const [activeNav, setActiveNav] = useState("Dashboard");
-  const [activeTab, setActiveTab] = useState("Semua");
+  const [activeTab, setActiveTab] = useState<Tab>("Semua");
   const [search, setSearch] = useState("");
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const isEn = lang === "EN";
 

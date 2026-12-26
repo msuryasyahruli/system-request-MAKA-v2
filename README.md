@@ -1,10 +1,10 @@
 # Maka Logistic
 
-React 18 + Vite portal for logistics requests and the sparepart dashboard.
+React 18 + TypeScript + Vite portal for logistics requests and the sparepart dashboard.
 
 ## Development
 
-Run `npm install`, then `npm run dev`. Verify changes with `npm run lint` and `npm run build`.
+Run `npm install`, then `npm run dev`. Verify changes with `npm run typecheck`, `npm run lint`, and `npm run build`.
 
 ## Source structure
 
@@ -16,11 +16,11 @@ src/
   components/
     layout/                # Shared navigation and footer
     modals/                # Request detail and update modals
-    Toast.jsx              # Shared notifications
+    Toast.tsx              # Shared notifications
   pages/                   # Route screens
-  services/api.js          # Shared Axios client and public API URL
-  App.jsx                  # Root module and routing
-  main.jsx                 # React mounting
+  services/api.ts          # Shared Axios client and public API URL
+  App.tsx                  # Root module and routing
+  main.tsx                 # React mounting
   index.css                # Global CSS and Bootstrap
   App.css                  # Application styles
 ```
@@ -31,6 +31,8 @@ Keep API integration in `services/`, reusable UI in `components/`, and global st
 
 ## API configuration
 
-`src/services/api.js` exports a shared Axios client and `API_URL`. It defaults to the existing MAKA API. Override it using `VITE_API_URL` in `.env.local`, then restart Vite. All `VITE_*` values are public and must not contain secrets.
+`src/services/api.ts` exports a shared Axios client and `API_URL`. It defaults to the existing MAKA API. Override it using `VITE_API_URL` in `.env.local`, then restart Vite. All `VITE_*` values are public and must not contain secrets.
 
 See `DESIGN.md` for product conventions and `AGENTS.md` for the API contract and checks. No test runner or formatter is configured.
+
+TypeScript uses strict checking. `npm run build` checks types before bundling. Shipment and form types live in `src/types/shipment.ts`.

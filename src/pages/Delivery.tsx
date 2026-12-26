@@ -1,4 +1,5 @@
-import { Container, Form, Row, Col, Button, Card } from "react-bootstrap";
+import type { ApiMessage, RequestFormValues } from "../types/shipment";
+import { Container, Form, Row, Col, Card } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import api from "../services/api";
 import NavBar from "../components/layout/NavigationBar";
@@ -6,17 +7,17 @@ import { useState } from "react";
 import ToastAlert, { toast } from "../components/Toast";
 import Footer from "../components/layout/Footer";
 
-function Pickup() {
+function Delivery() {
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm();
+  } = useForm<RequestFormValues>();
 
   const [onSuccess, setOnSuccess] = useState(false);
 
-  const onSubmit = (data) => {
+  const onSubmit = (data: RequestFormValues) => {
     const formData = new FormData();
     formData.append("po_number", data.po_number);
     formData.append("part_name", data.part_name);
@@ -34,7 +35,7 @@ function Pickup() {
     formData.append("requester_name", data.requester_name);
     formData.append("shipping_options", data.shipping_options);
 
-    if (data.import_documents[0]) {
+    if (data.import_documents && data.import_documents[0]) {
       formData.append("import_documents", data.import_documents[0]);
     } else {
       alert("Please upload import documents.");
@@ -42,7 +43,7 @@ function Pickup() {
     }
 
     api
-      .post("/pickup-request", formData, {
+      .post<ApiMessage>("/pickup-request", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -67,7 +68,7 @@ function Pickup() {
       <NavBar />
 
       <Container fluid>
-        <h2 className="text-center mb-4">Request Pickup Part Import</h2>
+        <h2 className="text-center mb-4">Request Delivery Part</h2>
         <Card className="shadow mx-auto" style={{ maxWidth: "600px" }}>
           <Card.Body>
             {onSuccess ? (
@@ -298,9 +299,9 @@ function Pickup() {
                   </Form.Control.Feedback>
                 </Form.Group>
 
-                <Button variant="success" type="submit" className="w-100">
+                {/* <Button variant="success" type="submit" className="w-100" disabled>
                   Submit Request
-                </Button>
+                </Button> */}
               </Form>
             )}
           </Card.Body>
@@ -313,4 +314,4 @@ function Pickup() {
   );
 }
 
-export default Pickup;
+export default Delivery;

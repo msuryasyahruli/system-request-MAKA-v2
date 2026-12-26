@@ -3,17 +3,17 @@
 ## Context Pointers
 
 - Read `DESIGN.md` before changing routes, layout, visual tokens, copy, forms, table UX, modals, or `pickup-request` fields.
-- Read `package.json`, `eslint.config.js`, `src/main.jsx`, and `src/App.jsx` directly for scripts, lint rules, and route definitions (do not duplicate them here).
+- Read `package.json`, `eslint.config.js`, `src/main.tsx`, and `src/App.tsx` directly for scripts, lint rules, and route definitions (do not duplicate them here).
 - No test runner or formatter is configured in `package.json`.
 
 ## Conventions
 
 - **Forms**: Use `react-hook-form` (`register`, `handleSubmit`, `formState.errors`, `setValue`, `reset`) with `react-bootstrap` `Form`, `isInvalid`, and `Form.Control.Feedback`.
-- **HTTP**: Route API calls through one shared constant or `import.meta.env.VITE_API_URL`. All callers use the shared Axios client from `src/services/api.js`; this module exports `API_URL` and configures `baseURL`.
-- **Notifications**: Call `toast({ title, message })` from `src/components/Toast.jsx`. Mount a single `<ToastAlert />` per page tree and clear `ToastManager.triggerToast` on unmount.
+- **HTTP**: Route API calls through one shared constant or `import.meta.env.VITE_API_URL`. All callers use the shared Axios client from `src/services/api.ts`; this module exports `API_URL` and configures `baseURL`.
+- **Notifications**: Call `toast({ title, message })` from `src/components/Toast.tsx`. Mount a single `<ToastAlert />` per page tree and clear `ToastManager.triggerToast` on unmount.
 - **Prop defaults**: Use JS default parameters on function components (e.g. `function ModalDetail({ data = {} })`). React 18.3 deprecates `.defaultProps` on function components (removed in React 19) and ignores `.defaultValues`.
 - **Secrets**: Keep secrets out of git and client bundles; use `import.meta.env.VITE_*` only for public config. `.gitignore` omits `.env`, and `.env` defines `REACT_APP_API_KEY` (unexposed by Vite).
-- **Verification / exports**: `Dashboard.jsx` exports spreadsheets via `xlsx` and `file-saver`; SPA fallback lives in `vercel.json`.
+- **Verification / exports**: `Dashboard.tsx` exports spreadsheets via `xlsx` and `file-saver`; SPA fallback lives in `vercel.json`.
 
 ## API Contract
 
@@ -33,15 +33,15 @@ Enums in UI:
 
 ## Known Gotchas
 
-### Forms (`src/pages/Pickup.jsx`, `src/pages/Delivery.jsx`)
-- `Pickup.jsx` and `Delivery.jsx` duplicate the same form and both post to `/pickup-request`.
-- `Delivery.jsx:301` has its submit button commented out (and `disabled`).
-- `Pickup.jsx:37` checks `data.import_documents[0]` without `Delivery.jsx:37`'s `data.import_documents &&` guard.
-- Both check `isInvalid={!!errors.part_name}` on `po_number` instead of `errors.po_number` (`Pickup.jsx:87`, `Delivery.jsx:87`).
+### Forms (`src/pages/Pickup.tsx`, `src/pages/Delivery.tsx`)
+- `Pickup.tsx` and `Delivery.tsx` duplicate the same form and both post to `/pickup-request`.
+- `Delivery.tsx:301` has its submit button commented out (and `disabled`).
+- `Pickup.tsx:37` checks `data.import_documents[0]` without `Delivery.tsx:37`'s `data.import_documents &&` guard.
+- Both check `isInvalid={!!errors.part_name}` on `po_number` instead of `errors.po_number` (`Pickup.tsx:87`, `Delivery.tsx:87`).
 - Both omit `Form.Control.Feedback` for `length`/`width`/`height` (`lines 124-158`) and omit `step="any"` on `weight`/`total_cbm` (`lines 160-186`).
 - `destination_address` `<option value>` strings contain non-breaking spaces (`\u00a0`).
 
-### Dashboard (`src/pages/Dashboard.jsx`)
+### Dashboard (`src/pages/Dashboard.tsx`)
 - `selectedId` starts as `null` without a fetch guard, firing `GET /pickup-request/null` on initial mount (`lines 37,104-122`).
 - Search input triggers a fetch every keystroke with no debounce/abort, never resets `option.page` to `1`, and never sets `loading` back to `true` (`lines 157-159`).
 - Fetch and delete failures log to `console.error` only without user feedback (`lines 66-67,99-101,114-115`).
@@ -51,12 +51,17 @@ Enums in UI:
 - `Document Import` button (`line 237`) has no click handler or `href`.
 
 ### Modals & Toast
-- `ModalDetail.jsx:97` and `ModalUpdate.jsx:109` assign `.defaultValues` instead of JS default parameters.
-- `ModalDetail.jsx:78,84` renders `"Invalid Date"` when `pickup_date`/`request_date` is missing or invalid.
-- `ModalUpdate.jsx:74` misnames `controlId="poNumber"` on the status select; `Confirm Update` remains visible/clickable during `loading` (`lines 95-99`).
+- `ModalDetail.tsx:78,84` renders `"Invalid Date"` when `pickup_date`/`request_date` is missing or invalid.
+- `ModalUpdate.tsx:74` misnames `controlId="poNumber"` on the status select; `Confirm Update` remains visible/clickable during `loading` (`lines 95-99`).
 
-### Routing & Bundle (`src/main.jsx`)
-- `Routes` (`src/App.jsx`) has no `*` fallback route.
+### Routing & Bundle (`src/main.tsx`)
+- `Routes` (`src/App.tsx`) has no `*` fallback route.
+
+## TypeScript
+
+- Source uses `.ts` / `.tsx` with strict checking. Define props and form values with TypeScript types, not PropTypes.
+- Run `npm run typecheck`; `npm run build` also checks types before Vite bundles the app.
+- Use `src/types/shipment.ts` for request models and form values.
 
 ## Verification
 

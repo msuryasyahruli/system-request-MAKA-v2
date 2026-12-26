@@ -7,12 +7,12 @@ System architecture and visual design spec for **Maka Logistic** (`makalogistic`
 Internal web portal for submitting and tracking part pickup and delivery requests.
 
 - **Requester (Pickup)**: `/` redirects to `/request` → **Request Pickup** (`/request/pickup-part-import`) → fills shipment form, attaches import document → submits to API → sees confirmation state.
-- **Requester (Delivery)**: `/` redirects to `/request` → **Request Delivery** (`/request/delivery-part`) → fills form. Submission is currently unavailable because the submit button is commented out and `disabled` (`src/pages/Delivery.jsx:301`).
+- **Requester (Delivery)**: `/` redirects to `/request` → **Request Delivery** (`/request/delivery-part`) → fills form. Submission is currently unavailable because the submit button is commented out and `disabled` (`src/pages/Delivery.tsx:301`).
 - **Operator**: `/system-request/dashboard` → searches, paginates, opens `Detail`/`Update`/`Delete` modals, exports the current table page to `request-report.xlsx`.
 
 ## 2. Architecture
 
-Source follows a Vite + React structure: screens in `src/pages`, reusable UI in `src/components`, static source assets and fixture data in `src/assets`, and HTTP integration in `src/services/api.js`. `src/App.jsx` owns routing and imports `src/App.css`; `src/main.jsx` mounts the app and imports global `src/index.css`. Optional hooks, context, utils, and public folders are added when needed. The sparepart dashboard uses `/sparepart/dashboard`. Line numbers below are historical references.
+Source follows a Vite + React structure: screens in `src/pages`, reusable UI in `src/components`, static source assets and fixture data in `src/assets`, and HTTP integration in `src/services/api.ts`. `src/App.tsx` owns routing and imports `src/App.css`; `src/main.tsx` mounts the app and imports global `src/index.css`. Optional hooks, context, utils, and public folders are added when needed. The sparepart dashboard uses `/sparepart/dashboard`. Line numbers below are historical references.
 
 Client-side React 18 SPA bundled with Vite 6, routed with `react-router-dom` v7 (`BrowserRouter`), deployed with Vercel SPA fallback (`vercel.json`: `/(.*)` → `/`).
 
@@ -41,13 +41,13 @@ flowchart LR
 
 | File | State / Form Mechanism | Side Effects |
 | --- | --- | --- |
-| `src/pages/Request.jsx` | Stateless | None |
-| `src/pages/Pickup.jsx` | `useForm()` + `useState(onSuccess)` | `POST /pickup-request` on submit |
-| `src/pages/Delivery.jsx` | `useForm()` + `useState(onSuccess)` | `POST /pickup-request` on submit (button disabled/commented) |
-| `src/pages/Dashboard.jsx` | `useState` (list, pagination, modals, `selectedId`, `option`, `refetchKey`, loaders) | `useEffect` fetch list + fetch detail; `DELETE` handler; client-side `.xlsx` export |
-| `src/components/modals/ModalDetail.jsx` | Presentational (props) | None |
-| `src/components/modals/ModalUpdate.jsx` | `useForm()` | `useEffect` syncs `dataDetail` via `setValue`; `PUT` on submit |
-| `src/components/Toast.jsx` | `useState` (`show`, `title`, `message`) | `useEffect` registers module singleton `ToastManager.triggerToast` |
+| `src/pages/Request.tsx` | Stateless | None |
+| `src/pages/Pickup.tsx` | `useForm()` + `useState(onSuccess)` | `POST /pickup-request` on submit |
+| `src/pages/Delivery.tsx` | `useForm()` + `useState(onSuccess)` | `POST /pickup-request` on submit (button disabled/commented) |
+| `src/pages/Dashboard.tsx` | `useState` (list, pagination, modals, `selectedId`, `option`, `refetchKey`, loaders) | `useEffect` fetch list + fetch detail; `DELETE` handler; client-side `.xlsx` export |
+| `src/components/Modals/ModalDetail.tsx` | Presentational (props) | None |
+| `src/components/Modals/ModalUpdate.tsx` | `useForm()` | `useEffect` syncs `dataDetail` via `setValue`; `PUT` on submit |
+| `src/components/Toast.tsx` | `useState` (`show`, `title`, `message`) | `useEffect` registers module singleton `ToastManager.triggerToast` |
 
 ### Data Model (`pickup-request`)
 
@@ -130,7 +130,7 @@ Uses Bootstrap 5 default system font stack (no external webfonts loaded).
 - **`Dashboard` (`/system-request/dashboard`)**: `Container fluid`. Toolbar: search `Form.Control` (`xs={12} sm={4}`) + `Export to Excel` (`xs={12} sm={8} text-sm-end mt-3 mt-sm-0`). Responsive bordered striped hover `Table` (`thead` `table-primary text-truncate`) with **14 visible columns**: `#`, `PO Number`, `Part Name`, `Quantity`, `Total CBM`, `Pickup Address` (`text-truncate`, `maxWidth: 100`, tooltip), `Destination Address` (`text-truncate`, `maxWidth: 200`, tooltip), `Supplier Name`, `Requester Name`, `Shipping Options`, `Pickup Date`, `Document Import`, `Status` (`bg-warning rounded-pill px-1`), `Action` (`DropdownButton` `Menu`: `Detail`/`Update`/`Delete`). **3 commented-out columns**: `Dimensions`, `Weight`, `Request Date`. Tooltips: `placement="right"`, `delay={{ show: 250, hide: 300 }}`. Pagination bar: `d-flex justify-content-between align-items-center mt-3` with unbounded page buttons.
 - **`ModalDetail`**: `size="lg"`, `fullscreen="md-down"`, `closeButton`, renders 15 `row mb-2` entries (`col-4 fw-semibold` label, `col-8` `: value`) or centered `Spinner`.
 - **`ModalUpdate`**: `centered`, `closeButton`, single `Form.Select` (`Shipment Status:`) or centered `Spinner`. Footer `Confirm Update` (`variant="success"`) stays visible while loading. No submitting/disabled state during `PUT`.
-- **Inline Delete Modal (`Dashboard.jsx`)**: `centered`, `backdrop="static"`, `keyboard={false}`, `Close` (`secondary`) + `Confirm` (`danger`). No deleting/disabled state during `DELETE`.
+- **Inline Delete Modal (`Dashboard.tsx`)**: `centered`, `backdrop="static"`, `keyboard={false}`, `Close` (`secondary`) + `Confirm` (`danger`). No deleting/disabled state during `DELETE`.
 - **`ToastAlert`**: `Toast` (`delay={5000}`, `autohide`) with `Toast.Header` (`title`) and `Toast.Body` (`message`). No semantic color variants (`Success`/`Warning`/`Error` render identically).
 
 ### Responsive Breakpoints
@@ -143,7 +143,7 @@ Uses Bootstrap 5 default system font stack (no external webfonts loaded).
 ### High
 - **Contrast fail**: `#1CB0F6` Delivery button with `#fff` text measures `2.44:1` (below WCAG AA `4.5:1`).
 - **Z-index occlusion**: `ToastAlert` (`zIndex: 2`) renders behind Bootstrap modals (`1050`/`1055`), hiding error toasts triggered inside open modals.
-- **Invalid HTML nesting**: `Request.jsx` nests `<Button>` inside `<Link>` (`<a><button>`). Use `as={Link}` on `Button` instead.
+- **Invalid HTML nesting**: `Request.tsx` nests `<Button>` inside `<Link>` (`<a><button>`). Use `as={Link}` on `Button` instead.
 - **Silent errors**: Failed list fetch, detail fetch, and delete requests show no user-facing error state (see `AGENTS.md`).
 
 ### Medium
