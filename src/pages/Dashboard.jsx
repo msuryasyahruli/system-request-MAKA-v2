@@ -16,8 +16,8 @@ import {
   Spinner,
 } from "react-bootstrap";
 import NavBar from "../components/layout/NavigationBar";
-import ModalDetail from "../components/modals/ModalDetail";
-import ModalUpdate from "../components/modals/ModalUpdate";
+import ModalDetail from "../components/Modals/ModalDetail";
+import ModalUpdate from "../components/Modals/ModalUpdate";
 import ToastAlert, { toast } from "../components/Toast";
 import Footer from "../components/layout/Footer";
 import * as FileSaver from "file-saver";
