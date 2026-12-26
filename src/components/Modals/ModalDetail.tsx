@@ -5,14 +5,28 @@ interface ModalDetailProps {
   setShow: (show: boolean) => void;
   data?: Partial<PickupRequest>;
   loading: boolean;
+  error?: Error | null;
+  onRetry?: () => void;
 }
-import { Spinner } from "react-bootstrap";
+import { Button, Spinner } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 
-function ModalDetail({ onShow, setShow, data = {}, loading }: ModalDetailProps) {
+function ModalDetail({
+  onShow,
+  setShow,
+  data = {},
+  loading,
+  error,
+  onRetry,
+}: ModalDetailProps) {
   return (
     <>
-      <Modal size="lg" show={onShow} onHide={() => setShow(false)} fullscreen={'md-down'}>
+      <Modal
+        size="lg"
+        show={onShow}
+        onHide={() => setShow(false)}
+        fullscreen={"md-down"}
+      >
         <Modal.Header closeButton>
           <Modal.Title>Detail</Modal.Title>
         </Modal.Header>
@@ -20,6 +34,13 @@ function ModalDetail({ onShow, setShow, data = {}, loading }: ModalDetailProps) 
           {loading ? (
             <div className="text-center">
               <Spinner animation="border" />
+            </div>
+          ) : error ? (
+            <div role="alert">
+              {error.message}{" "}
+              <Button size="sm" variant="outline-danger" onClick={onRetry}>
+                Retry
+              </Button>
             </div>
           ) : (
             <div
